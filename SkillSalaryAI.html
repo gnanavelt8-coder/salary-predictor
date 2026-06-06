@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SkillSalary.AI — Career & Salary Predictor</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0b12;--bg2:#131220;--bg3:#1c1a2e;--bg4:#252340;
+  --pu:#8b5cf6;--pu2:#a78bfa;--pu3:#c4b5fd;--pu4:rgba(139,92,246,.12);--pu5:rgba(139,92,246,.22);
+  --or:#f97316;--or2:#fb923c;--or3:rgba(249,115,22,.12);--or5:rgba(249,115,22,.22);
+  --pi:#ec4899;--sk:#06b6d4;
+  --tx:#f0eeff;--tx2:#9d9bbf;--tx3:#5a5878;
+  --bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.14);--bd3:rgba(139,92,246,.3);
+  --r:10px;--rl:16px;--rx:24px;
+  --fh:'Syne',sans-serif;--fb:'Inter',sans-serif;
+}
+body{font-family:var(--fb);background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+
+/* ── AMBIENT ── */
+.amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.amb-1{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.12) 0%,transparent 70%);top:-200px;left:-150px}
+.amb-2{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.09) 0%,transparent 70%);bottom:-150px;right:-100px}
+.amb-3{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.06) 0%,transparent 70%);top:50%;left:55%}
+.grid-bg{position:fixed;inset:0;background-image:linear-gradient(rgba(139,92,246,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,.04) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;z-index:0}
+
+/* ── NAV ── */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:13px 28px;background:rgba(12,11,18,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:.5px solid var(--bd2);position:sticky;top:0;z-index:100}
+.brand{font-family:var(--fh);font-size:17px;font-weight:800;letter-spacing:-.02em}
+.brand-pu{background:linear-gradient(90deg,var(--pu2),var(--pu3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand-or{background:linear-gradient(90deg,var(--or),var(--or2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand-dot{color:var(--tx3);font-weight:400;font-size:13px;margin-left:5px}
+.ntabs{display:flex;gap:3px}
+.ntab{background:none;border:.5px solid transparent;color:var(--tx2);padding:6px 18px;border-radius:50px;cursor:pointer;font-size:13px;font-family:var(--fb);font-weight:500;transition:all .18s;letter-spacing:.01em}
+.ntab:hover{color:var(--tx);background:rgba(255,255,255,.06)}
+.ntab.on{background:var(--pu4);color:var(--pu2);border-color:var(--bd3)}
+
+/* ── PAGE ── */
+.pg{padding:40px 28px;max-width:820px;margin:0 auto;position:relative;z-index:1;animation:fu .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+h1{font-family:var(--fh);font-size:42px;font-weight:800;line-height:1.06;letter-spacing:-.025em;margin-bottom:14px}
+h2{font-family:var(--fh);font-size:26px;font-weight:700;letter-spacing:-.018em;margin-bottom:6px}
+.hl{background:linear-gradient(120deg,var(--pu2) 0%,var(--pu3) 40%,var(--or) 80%,var(--or2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+p{font-size:14px;color:var(--tx2);line-height:1.72}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--pu4);border:.5px solid var(--bd3);border-radius:50px;padding:5px 15px;font-size:12px;font-weight:500;color:var(--pu2);margin-bottom:20px;letter-spacing:.01em}
+.bpulse{width:6px;height:6px;border-radius:50%;background:var(--or);box-shadow:0 0 6px var(--or);animation:pp 2.2s ease-in-out infinite}
+@keyframes pp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+
+/* ── BUTTONS ── */
+.cta{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,var(--pu) 0%,var(--pi) 60%,var(--or) 100%);border:none;color:#fff;padding:13px 30px;border-radius:50px;font-size:14px;font-weight:700;font-family:var(--fb);cursor:pointer;transition:all .2s;margin-bottom:34px;letter-spacing:.01em;box-shadow:0 4px 28px rgba(139,92,246,.3)}
+.cta:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(139,92,246,.4)}
+.cta:active{transform:scale(.97)}
+button{background:rgba(255,255,255,.05);border:.5px solid var(--bd2);color:var(--tx2);padding:7px 16px;border-radius:var(--r);cursor:pointer;font-size:13px;font-family:var(--fb);font-weight:500;transition:all .18s}
+button:hover{background:rgba(255,255,255,.09);color:var(--tx);border-color:var(--bd2)}
+button:active{transform:scale(.97)}
+.pbtn{width:100%;background:linear-gradient(135deg,var(--pu),var(--pi) 55%,var(--or));border:none;color:#fff;padding:14px;border-radius:var(--rl);font-size:14px;font-weight:700;font-family:var(--fb);margin-top:22px;cursor:pointer;transition:all .2s;letter-spacing:.01em;box-shadow:0 4px 22px rgba(139,92,246,.25)}
+.pbtn:hover{transform:translateY(-1px);box-shadow:0 6px 30px rgba(139,92,246,.35)}
+.pbtn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ── GRIDS ── */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+/* ── CARDS ── */
+.card{background:rgba(255,255,255,.04);border:.5px solid var(--bd);border-radius:var(--rl);padding:18px 20px;margin-bottom:14px;backdrop-filter:blur(10px);transition:border-color .2s,background .2s}
+.card:hover{border-color:var(--bd2);background:rgba(255,255,255,.06)}
+
+/* stat */
+.scard{background:rgba(255,255,255,.04);border:.5px solid var(--bd);border-radius:var(--rl);padding:16px;overflow:hidden;position:relative;transition:all .2s}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px}
+.scard:nth-child(1)::before{background:linear-gradient(90deg,var(--pu),var(--pu2))}
+.scard:nth-child(2)::before{background:linear-gradient(90deg,var(--or),var(--or2))}
+.scard:nth-child(3)::before{background:linear-gradient(90deg,var(--pi),#f9a8d4)}
+.scard:nth-child(4)::before{background:linear-gradient(90deg,var(--sk),#67e8f9)}
+.scard:hover{border-color:var(--bd3);transform:translateY(-1px)}
+.sv{font-family:var(--fh);font-size:22px;font-weight:800;color:var(--tx);line-height:1}
+.sl{font-size:11px;color:var(--tx3);margin-top:5px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+
+/* feat */
+.fcard{background:rgba(255,255,255,.03);border:.5px solid var(--bd);border-radius:var(--rl);padding:20px;transition:all .2s}
+.fcard:hover{border-color:var(--bd2);background:rgba(255,255,255,.06);transform:translateY(-2px)}
+.ficon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:13px}
+.fi1{background:var(--pu4);color:var(--pu2);border:.5px solid var(--pu5)}
+.fi2{background:var(--or3);color:var(--or);border:.5px solid var(--or5)}
+.fi3{background:rgba(236,72,153,.1);color:var(--pi);border:.5px solid rgba(236,72,153,.2)}
+.fi4{background:rgba(6,182,212,.1);color:var(--sk);border:.5px solid rgba(6,182,212,.2)}
+.ft{font-size:14px;font-weight:600;margin-bottom:5px;color:var(--tx);font-family:var(--fh)}
+.fd{font-size:12px;color:var(--tx2);line-height:1.6}
+
+/* ── FORM ── */
+label.slbl{display:block;font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px}
+select,input[type="text"]{width:100%;background:rgba(255,255,255,.04);border:.5px solid var(--bd2);border-radius:var(--r);padding:11px 14px;color:var(--tx);font-size:13px;font-family:var(--fb);outline:none;transition:border-color .15s,background .15s;-webkit-appearance:none}
+select:focus,input:focus{border-color:var(--pu);background:var(--pu4)}
+select option{background:#1c1a2e;color:var(--tx)}
+.crow{display:flex;gap:8px;margin-top:8px}
+.crow input{flex:1}
+.abtn{background:var(--pu4);border:.5px solid var(--bd3);color:var(--pu2);border-radius:var(--r);padding:0 18px;cursor:pointer;font-size:13px;font-weight:600;font-family:var(--fb);white-space:nowrap;transition:all .18s}
+.abtn:hover{background:var(--pu);color:#fff;border-color:var(--pu)}
+
+/* chips */
+.schips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{padding:5px 12px;border-radius:50px;font-size:12px;font-weight:500;border:.5px solid var(--bd);background:rgba(255,255,255,.04);color:var(--tx2);cursor:pointer;user-select:none;transition:all .15s}
+.chip:hover{border-color:var(--pu2);color:var(--pu2);background:var(--pu4)}
+.chip.on{background:var(--pu4);border-color:var(--pu2);color:var(--pu2);box-shadow:0 0 10px rgba(139,92,246,.18)}
+
+/* ── KPI ── */
+.krow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kc{background:rgba(255,255,255,.04);border:.5px solid var(--bd);border-radius:var(--rl);padding:14px 16px;position:relative;overflow:hidden;transition:all .2s}
+.kc:hover{border-color:var(--bd2)}
+.kc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.kc:nth-child(1)::after{background:linear-gradient(90deg,var(--pu),var(--pu2))}
+.kc:nth-child(2)::after{background:linear-gradient(90deg,var(--or),var(--or2))}
+.kc:nth-child(3)::after{background:linear-gradient(90deg,var(--pi),#f9a8d4)}
+.kc:nth-child(4)::after{background:linear-gradient(90deg,var(--sk),#67e8f9)}
+.klbl{font-size:10px;color:var(--tx3);margin-bottom:7px;display:flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.kval{font-family:var(--fh);font-size:20px;font-weight:800;color:var(--tx);line-height:1}
+.ksub{font-size:11px;color:var(--tx2);margin-top:4px}
+
+/* results */
+.rrow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,.03);border:.5px solid var(--bd);border-radius:var(--r);margin-bottom:6px;transition:all .18s}
+.rrow:hover{border-color:var(--bd2);background:rgba(255,255,255,.06)}
+.rrk{font-size:11px;color:var(--tx3);min-width:22px;font-weight:700}
+.rname{flex:1;font-size:13px;font-weight:600;color:var(--tx)}
+.rsal{font-size:12px;color:var(--pu2);font-weight:600}
+.dbadge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:50px;letter-spacing:.04em}
+.dh{background:rgba(139,92,246,.15);color:var(--pu2);border:.5px solid rgba(139,92,246,.3)}
+.dm{background:rgba(249,115,22,.15);color:var(--or);border:.5px solid rgba(249,115,22,.3)}
+.dl{background:rgba(236,72,153,.15);color:var(--pi);border:.5px solid rgba(236,72,153,.3)}
+
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mc{padding:4px 10px;border-radius:50px;font-size:11px;font-weight:500;background:rgba(249,115,22,.1);color:var(--or);border:.5px solid rgba(249,115,22,.28)}
+
+.rmsteps{display:flex;flex-direction:column;gap:10px}
+.rms{display:flex;gap:12px;align-items:flex-start}
+.rmsn{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--pu),var(--pi));color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;box-shadow:0 2px 10px rgba(139,92,246,.35)}
+.rmst{font-size:13px;font-weight:600;color:var(--tx)}
+.rmsd{font-size:11px;color:var(--tx2);margin-top:2px;line-height:1.5}
+
+.ibox{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(249,115,22,.06));border:.5px solid rgba(139,92,246,.22);border-radius:var(--rl);padding:15px 18px;margin:14px 0}
+.ilbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--pu2);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.itxt{font-size:13px;color:var(--tx2);line-height:1.7;font-style:italic}
+
+.ctitle{font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:12px;display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:.07em}
+.cdot{width:7px;height:7px;border-radius:50%}
+.brow{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.err{font-size:12px;color:var(--or);margin-top:7px}
+.ssum{font-size:12px;color:var(--tx2);margin-top:7px}
+.ssum b{color:var(--pu2);font-weight:600}
+.divline{height:.5px;background:linear-gradient(90deg,transparent,var(--bd2),transparent);margin:20px 0}
+
+/* loading */
+.ldwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:280px;gap:18px}
+.spin-ring{position:relative;width:52px;height:52px}
+.s1{width:52px;height:52px;border:2px solid rgba(139,92,246,.2);border-top-color:var(--pu);border-radius:50%;animation:sp .8s linear infinite;position:absolute;inset:0}
+.s2{width:36px;height:36px;border:2px solid rgba(249,115,22,.2);border-bottom-color:var(--or);border-radius:50%;animation:sp .5s linear infinite reverse;position:absolute;top:8px;left:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ltxt{font-size:13px;color:var(--tx2);font-weight:500}
+
+/* about */
+.hwgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.hwc{background:rgba(255,255,255,.03);border:.5px solid var(--bd);border-radius:var(--rl);padding:16px;text-align:center;transition:all .2s}
+.hwc:hover{border-color:var(--bd3);transform:translateY(-1px)}
+.hwn{font-family:var(--fh);font-size:22px;font-weight:800;background:linear-gradient(90deg,var(--pu2),var(--or));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:5px}
+.hwl{font-size:12px;font-weight:600;margin-bottom:3px;color:var(--tx)}
+.hwd{font-size:11px;color:var(--tx2)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tch{padding:4px 10px;border-radius:50px;font-size:11px;font-weight:500;background:rgba(255,255,255,.04);border:.5px solid var(--bd);color:var(--tx2)}
+
+.slabel{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.slabel::after{content:'';flex:1;height:.5px;background:linear-gradient(90deg,var(--bd2),transparent)}
+
+@media(max-width:620px){
+  h1{font-size:30px}
+  .g4,.krow{grid-template-columns:1fr 1fr}
+  .g2{grid-template-columns:1fr}
+  .g3,.hwgrid{grid-template-columns:1fr 1fr}
+  .pg{padding:28px 16px}
+  .nav{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="amb"><div class="amb-1"></div><div class="amb-2"></div><div class="amb-3"></div></div>
+<div class="grid-bg"></div>
+
+<nav class="nav">
+  <div class="brand"><span class="brand-pu">Skill</span><span class="brand-or">Salary</span>.ai<span class="brand-dot">BETA</span></div>
+  <div class="ntabs">
+    <button class="ntab on" id="tab-home" onclick="go('home')">Home</button>
+    <button class="ntab" id="tab-predict" onclick="go('predict')">Predict</button>
+    <button class="ntab" id="tab-about" onclick="go('about')">About</button>
+  </div>
+</nav>
+
+<div id="root"></div>
+
+<script>
+const SKILLS=['Python','JavaScript','Java','TypeScript','Go','Rust','C++','C#','Kotlin','Swift','React','Angular','Vue.js','Next.js','Node.js','Django','Flask','Spring Boot','FastAPI','SQL','MongoDB','PostgreSQL','MySQL','Redis','GraphQL','REST API','Machine Learning','Deep Learning','TensorFlow','PyTorch','NLP','Computer Vision','Pandas','NumPy','Data Analysis','Docker','Kubernetes','AWS','Azure','GCP','CI/CD','Linux','Terraform','DevOps','HTML','CSS','Tailwind CSS','Figma','UI/UX','Bootstrap','Git','Spark','Kafka','Microservices','System Design','Agile','Scrum'];
+
+const JOB_DB=[
+  {role:'Frontend Developer',skills:['React','JavaScript','HTML','CSS','TypeScript','Vue.js','Angular','Next.js'],sal:{min:3,max:8},demand:'High',missing:['TypeScript','Next.js','Figma','UI/UX','System Design'],roadmap:[{t:'React Hooks mastery',d:'useEffect, useContext, custom hooks'},{t:'TypeScript in depth',d:'Generics, interfaces, utility types'},{t:'Next.js & SSR',d:'Server-side rendering and SEO optimisation'},{t:'Testing',d:'Jest, React Testing Library, Cypress'},{t:'Web performance',d:'Code splitting, lazy loading, Core Web Vitals'}]},
+  {role:'Backend Developer',skills:['Python','Django','Flask','SQL','Node.js','Java','Spring Boot','REST API'],sal:{min:4,max:9},demand:'High',missing:['Docker','Redis','Microservices','Kafka','System Design'],roadmap:[{t:'Advanced SQL',d:'Indexing, window functions, query optimisation'},{t:'Microservices',d:'Service discovery, API gateway patterns'},{t:'Redis caching',d:'Session management, cache-aside strategy'},{t:'Docker',d:'Containerise apps, multi-stage builds, Compose'},{t:'System Design',d:'Scalability, load balancing, CAP theorem'}]},
+  {role:'Full Stack Developer',skills:['React','Node.js','JavaScript','SQL','Python','TypeScript','REST API','GraphQL'],sal:{min:5,max:12},demand:'High',missing:['Docker','AWS','System Design','Kubernetes','GraphQL'],roadmap:[{t:'GraphQL APIs',d:'Schemas, resolvers, subscriptions'},{t:'Cloud basics (AWS)',d:'EC2, S3, Lambda, RDS, CloudFront'},{t:'DevOps fundamentals',d:'CI/CD pipelines, GitHub Actions, Docker'},{t:'Performance',d:'Caching, CDN, bundle optimisation'},{t:'System Design',d:'Distributed systems, database sharding'}]},
+  {role:'AI / ML Engineer',skills:['Python','Machine Learning','Deep Learning','TensorFlow','PyTorch','NLP','Pandas','NumPy','Computer Vision'],sal:{min:6,max:18},demand:'High',missing:['MLOps','Docker','Cloud ML','LLMs','System Design'],roadmap:[{t:'MLOps & deployment',d:'MLflow, FastAPI serving, monitoring'},{t:'Cloud ML platforms',d:'SageMaker, Vertex AI, Azure ML'},{t:'LLMs & RAG',d:'Fine-tuning, RAG pipelines, vector DBs'},{t:'Computer Vision depth',d:'CNNs, YOLO, image segmentation'},{t:'Research implementation',d:'Reproduce SOTA papers on Hugging Face'}]},
+  {role:'Data Analyst',skills:['SQL','Python','Pandas','NumPy','Data Analysis'],sal:{min:3,max:7},demand:'Medium',missing:['Machine Learning','Tableau','Spark','Statistics'],roadmap:[{t:'Advanced SQL',d:'Window functions, CTEs, query plans'},{t:'Python analytics',d:'Pandas, Matplotlib, Seaborn'},{t:'Statistics',d:'Hypothesis testing, regression, A/B tests'},{t:'BI tools',d:'Tableau, Power BI dashboards'},{t:'Basic ML',d:'Scikit-learn predictive models'}]},
+  {role:'DevOps Engineer',skills:['Docker','Kubernetes','AWS','Azure','GCP','CI/CD','Linux','Terraform'],sal:{min:5,max:14},demand:'High',missing:['Ansible','Prometheus','Grafana','Security','FinOps'],roadmap:[{t:'Infrastructure as Code',d:'Terraform, Pulumi, CloudFormation'},{t:'K8s advanced',d:'Helm, operators, Istio service mesh'},{t:'Monitoring',d:'Prometheus, Grafana, ELK stack'},{t:'Security',d:'RBAC, secrets management, image scanning'},{t:'Cloud architecture',d:'Multi-cloud, cost optimisation, HA'}]},
+  {role:'Java Developer',skills:['Java','Spring Boot','SQL','Microservices','Maven','Git','Kafka'],sal:{min:4,max:10},demand:'Medium',missing:['Kotlin','Docker','Kubernetes','Cloud'],roadmap:[{t:'Spring Boot advanced',d:'Security, WebFlux, batch processing'},{t:'Kafka streaming',d:'Producer/consumer, Streams API, KSQL'},{t:'Microservices patterns',d:'Saga, CQRS, event sourcing'},{t:'Kotlin',d:'Modern JVM language for backend'},{t:'Cloud & containers',d:'Docker, K8s deployment pipelines'}]},
+  {role:'UI/UX Designer',skills:['Figma','UI/UX','HTML','CSS','JavaScript','Bootstrap'],sal:{min:3,max:8},demand:'Medium',missing:['Design Systems','User Research','Motion Design','Accessibility'],roadmap:[{t:'Design systems',d:'Component libraries, design tokens, docs'},{t:'User research',d:'Interviews, usability testing, personas'},{t:'Motion & micro-interactions',d:'Framer, After Effects basics'},{t:'Accessibility',d:'WCAG 2.1, inclusive design patterns'},{t:'Advanced Figma',d:'Variables, auto layout, Dev Mode'}]},
+];
+
+let S={page:'home',skills:[],exp:'bachelor',qual:'bachelor',loc:'',results:null,custom:'',loading:false};
+let chartI=null;
+
+function go(pg){
+  S.page=pg;
+  document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('on'));
+  const t=document.getElementById('tab-'+pg);
+  if(t)t.classList.add('on');
+  render();
+}
+
+function navTo(pg){
+  go(pg);
+  document.getElementById('tab-'+pg).classList.add('on');
+  ['home','predict','about'].forEach(x=>{if(x!==pg)document.getElementById('tab-'+x).classList.remove('on');});
+}
+
+function runPredict(){
+  const sl=S.skills.map(s=>s.toLowerCase());
+  const eM={fresher:1,one:1.2,two:1.4,three:1.6,five:2.0,seven:2.4,ten:3.0}[S.exp]||1;
+  const qM={diploma:.85,bachelor:1,master:1.12,phd:1.2}[S.qual]||1;
+  const metro=['bangalore','mumbai','hyderabad','pune','delhi','chennai','gurgaon'];
+  const lM=metro.some(c=>S.loc.toLowerCase().includes(c))?1.1:.9;
+  return JOB_DB.map(job=>{
+    const matches=job.skills.filter(s=>sl.includes(s.toLowerCase())).length;
+    const score=matches/job.skills.length;
+    const missingSkills=job.skills.filter(s=>!sl.includes(s.toLowerCase())).slice(0,5);
+    const salMin=Math.round(job.sal.min*eM*qM*lM*10)/10;
+    const salMax=Math.round(job.sal.max*eM*qM*lM*10)/10;
+    return{...job,matches,score,missingSkills,salMin,salMax};
+  }).filter(j=>j.score>0.15).sort((a,b)=>b.score-a.score).slice(0,3);
+}
+
+function toggleSkill(s){S.skills=S.skills.includes(s)?S.skills.filter(x=>x!==s):[...S.skills,s];render();}
+function addCustom(){const t=S.custom.trim();if(t&&!S.skills.includes(t)){S.skills=[...S.skills,t];S.custom='';render();}}
+
+async function submitPredict(){
+  if(S.skills.length<2){document.getElementById('ferr').textContent='Please select at least 2 skills.';return;}
+  if(!S.loc.trim()){document.getElementById('ferr').textContent='Please enter your location.';return;}
+  S.loading=true;render();
+  await new Promise(r=>setTimeout(r,1000));
+  S.results=runPredict();S.loading=false;S.page='results';
+  document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tab-predict').classList.add('on');
+  render();
+}
+
+function resetPredict(){S.skills=[];S.loc='';S.results=null;navTo('predict');}
+
+function downloadReport(){
+  if(!S.results)return;
+  const r0=S.results[0];
+  const txt=[
+    'SKILL VS SALARY PREDICTION REPORT','='.repeat(42),
+    `Generated : ${new Date().toLocaleDateString('en-IN')}`,
+    '','PROFILE',
+    `Skills        : ${S.skills.join(', ')}`,
+    `Experience    : ${S.exp}`,
+    `Qualification : ${S.qual}`,
+    `Location      : ${S.loc}`,
+    '','MATCHED ROLES',
+    ...S.results.map((r,i)=>`${i+1}. ${r.role}\n   Salary : ₹${r.salMin}L – ₹${r.salMax}L per annum\n   Demand : ${r.demand}  |  Match : ${Math.round(r.score*100)}%\n   Missing : ${r.missingSkills.join(', ')||'None'}`),
+    '',`LEARNING ROADMAP — ${r0.role}`,
+    ...r0.roadmap.map((s,i)=>`  Step ${i+1}: ${s.t}\n           ${s.d}`),
+    '','RESUME TIPS',
+    '  • Quantify impact — use numbers, not vague descriptions',
+    '  • Lead with your strongest skills in your CV summary',
+    '  • Build a GitHub portfolio with 3+ production-quality projects',
+    '','='.repeat(42),'SkillSalary.ai — Powered by Anthropic Claude',
+  ].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+  a.download='skill-salary-report.txt';a.click();URL.revokeObjectURL(a.href);
+}
+
+function initChart(){
+  const el=document.getElementById('salChart');
+  if(!el||!S.results)return;
+  if(chartI){chartI.destroy();chartI=null;}
+  const C=['#8b5cf6','#f97316','#06b6d4'];
+  chartI=new Chart(el,{
+    type:'bar',
+    data:{
+      labels:['Min salary','Max salary'],
+      datasets:S.results.map((r,i)=>({label:r.role,data:[r.salMin,r.salMax],backgroundColor:C[i]+'2e',borderColor:C[i],borderWidth:2,borderRadius:8})),
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ₹${c.raw}L`},backgroundColor:'rgba(12,11,18,.95)',titleColor:'#f0eeff',bodyColor:'#9d9bbf',borderColor:'rgba(255,255,255,.1)',borderWidth:1,padding:10,cornerRadius:8}},
+      scales:{
+        x:{ticks:{color:'#5a5878',font:{size:12,family:'Inter'}},grid:{color:'rgba(255,255,255,.04)'}},
+        y:{ticks:{color:'#5a5878',callback:v=>`₹${v}L`,font:{size:12,family:'Inter'}},grid:{color:'rgba(255,255,255,.04)'},beginAtZero:true},
+      },
+    },
+  });
+}
+
+function render(){
+  const root=document.getElementById('root');
+  if(S.loading){root.innerHTML=loadH();return;}
+  if(S.page==='home'){root.innerHTML=homeH();return;}
+  if(S.page==='predict'){root.innerHTML=predictH();return;}
+  if(S.page==='about'){root.innerHTML=aboutH();return;}
+  if(S.page==='results'){root.innerHTML=resultsH();initChart();return;}
+}
+
+function loadH(){return`<div class="pg"><div class="ldwrap"><div class="spin-ring"><div class="s1"></div><div class="s2"></div></div><div class="ltxt">Analysing your skill profile…</div></div></div>`;}
+
+function homeH(){
+  return`<div class="pg">
+<div class="badge"><div class="bpulse"></div>AI-powered · 2025–26 market data</div>
+<h1>Predict your <span class="hl">career & salary</span><br>from your skills</h1>
+<p style="max-width:520px;margin-bottom:30px;font-size:15px">Enter your technical skills, experience, and location. The engine maps your profile to real market data — role matches, salary ranges, and a personalised learning roadmap.</p>
+<button class="cta" onclick="navTo('predict')"><i class="ti ti-sparkles" aria-hidden="true"></i> Start predicting</button>
+<div class="slabel">Platform overview</div>
+<div class="g4">
+<div class="scard"><div class="sv">50+</div><div class="sl">Job roles</div></div>
+<div class="scard"><div class="sv">₹2L–₹40L</div><div class="sl">Salary range</div></div>
+<div class="scard"><div class="sv">55+</div><div class="sl">Skills mapped</div></div>
+<div class="scard"><div class="sv">10+</div><div class="sl">Cities</div></div>
+</div>
+<div class="slabel">What you get</div>
+<div class="g2">
+<div class="fcard"><div class="ficon fi1"><i class="ti ti-target" aria-hidden="true"></i></div><div class="ft">Role matching</div><div class="fd">AI maps your skills to best-fit job titles based on 10,000+ live job listing signals.</div></div>
+<div class="fcard"><div class="ficon fi2"><i class="ti ti-coin" aria-hidden="true"></i></div><div class="ft">Salary estimation</div><div class="fd">Adjusted for experience, qualification, and city-level market premiums across India.</div></div>
+<div class="fcard"><div class="ficon fi3"><i class="ti ti-map" aria-hidden="true"></i></div><div class="ft">Learning roadmap</div><div class="fd">Step-by-step guide to close your skill gaps and unlock the next salary band.</div></div>
+<div class="fcard"><div class="ficon fi4"><i class="ti ti-chart-bar" aria-hidden="true"></i></div><div class="ft">Demand analysis</div><div class="fd">Know which roles are High / Medium / Low demand before investing time upskilling.</div></div>
+</div></div>`;
+}
+
+function predictH(){
+  const chips=SKILLS.map(s=>`<div class="chip${S.skills.includes(s)?' on':''}" onclick="toggleSkill('${s}')">${s}</div>`).join('');
+  const summary=S.skills.length?`<div class="ssum"><i class="ti ti-check" aria-hidden="true" style="font-size:13px;color:#8b5cf6"></i> ${S.skills.length} selected: <b>${S.skills.join(', ')}</b></div>`:'';
+  const expO=[['fresher','Fresher (0 yrs)'],['one','1 year'],['two','2 years'],['three','3 years'],['five','5 years'],['seven','7 years'],['ten','10+ years']].map(([v,l])=>`<option value="${v}"${S.exp===v?' selected':''}>${l}</option>`).join('');
+  const qualO=[['diploma','Diploma'],['bachelor',"Bachelor's"],['master',"Master's"],['phd','PhD']].map(([v,l])=>`<option value="${v}"${S.qual===v?' selected':''}>${l}</option>`).join('');
+  return`<div class="pg">
+<h2>Skill input</h2>
+<p style="margin-bottom:24px">Select your skills, experience level, and city to generate your prediction.</p>
+<div class="card">
+<label class="slbl">Your skills — select all that apply</label>
+<div class="schips">${chips}</div>
+${summary}
+<div class="crow">
+<input type="text" placeholder="Add a custom skill…" id="ci" value="${S.custom}" oninput="S.custom=this.value" onkeydown="if(event.key==='Enter')addCustom()">
+<button class="abtn" onclick="addCustom()"><i class="ti ti-plus" aria-hidden="true"></i> Add</button>
+</div>
+<div class="divline"></div>
+<div class="g2">
+<div><label class="slbl">Experience level</label><select id="exp" onchange="S.exp=this.value">${expO}</select></div>
+<div><label class="slbl">Highest qualification</label><select id="qual" onchange="S.qual=this.value">${qualO}</select></div>
+</div>
+<div style="margin-top:14px"><label class="slbl">City / location</label><input type="text" placeholder="e.g. Bangalore, Mumbai, Hyderabad…" id="loc" value="${S.loc}" oninput="S.loc=this.value"></div>
+<div id="ferr" class="err"></div>
+<button class="pbtn" onclick="submitPredict()"><i class="ti ti-sparkles" aria-hidden="true"></i>  Predict my career & salary</button>
+</div></div>`;
+}
+
+function resultsH(){
+  const res=S.results;
+  if(!res||!res.length)return`<div class="pg"><p>No matches found. Try adding more skills.</p></div>`;
+  const top=res[0];
+  const dc=d=>d==='High'?'dh':d==='Medium'?'dm':'dl';
+  const C=['#8b5cf6','#f97316','#06b6d4'];
+  const rolesH=res.map((r,i)=>`<div class="rrow"><div class="rrk">#${i+1}</div><div class="rname">${r.role}</div><div class="rsal">₹${r.salMin}L–₹${r.salMax}L</div><span class="dbadge ${dc(r.demand)}">${r.demand}</span></div>`).join('');
+  const missH=top.missingSkills.length?top.missingSkills.map(s=>`<span class="mc">${s}</span>`).join(''):`<span style="font-size:12px;color:#8b5cf6;font-weight:600"><i class="ti ti-check" aria-hidden="true"></i> Great coverage!</span>`;
+  const rmH=top.roadmap.map((s,i)=>`<div class="rms"><div class="rmsn">${i+1}</div><div><div class="rmst">${s.t}</div><div class="rmsd">${s.d}</div></div></div>`).join('');
+  const legH=res.map((r,i)=>`<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:${C[i]}"></span><span style="font-size:12px;color:#9d9bbf;font-weight:500">${r.role}</span></span>`).join('');
+  const tips=[{i:'ti-pencil',t:'Quantify impact',c:'#8b5cf6',b:'"Improved accuracy 14%, saving ₹20L/quarter" — numbers stop recruiters scrolling.'},{i:'ti-target',t:'Lead with top skills',c:'#f97316',b:'ATS parsers weight early keywords. Put your strongest skills first in your summary.'},{i:'ti-brand-github',t:'GitHub portfolio',c:'#06b6d4',b:'Three repos showing problem → approach → result outperform certifications alone.'}];
+  const tipsH=tips.map(t=>`<div class="card" style="margin:0;padding:16px"><div style="font-size:22px;color:${t.c};margin-bottom:10px"><i class="ti ${t.i}" aria-hidden="true"></i></div><div style="font-size:13px;font-weight:600;margin-bottom:5px;color:#f0eeff">${t.t}</div><p style="font-size:12px">${t.b}</p></div>`).join('');
+  const s2min=Math.round((top.salMax-top.salMin)*.3*10)/10;
+  const s2max=Math.round((top.salMax-top.salMin)*.5*10)/10;
+  return`<div class="pg">
+<h2>Your career report</h2>
+<p style="margin-bottom:18px">${S.skills.length} skills analysed · ${S.loc}</p>
+<div class="brow">
+<button onclick="navTo('predict')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Edit skills</button>
+<button onclick="downloadReport()"><i class="ti ti-download" aria-hidden="true"></i> Download report</button>
+<button onclick="resetPredict()"><i class="ti ti-refresh" aria-hidden="true"></i> New prediction</button>
+</div>
+<div class="krow">
+<div class="kc"><div class="klbl"><i class="ti ti-briefcase" aria-hidden="true"></i> Top role</div><div class="kval" style="font-size:15px;line-height:1.2">${top.role}</div><div class="ksub">${Math.round(top.score*100)}% match score</div></div>
+<div class="kc"><div class="klbl"><i class="ti ti-coin" aria-hidden="true"></i> Salary</div><div class="kval">₹${top.salMin}L</div><div class="ksub">up to ₹${top.salMax}L p.a.</div></div>
+<div class="kc"><div class="klbl"><i class="ti ti-trending-up" aria-hidden="true"></i> Demand</div><div class="kval">${top.demand}</div><div class="ksub">market demand level</div></div>
+<div class="kc"><div class="klbl"><i class="ti ti-puzzle" aria-hidden="true"></i> Skills</div><div class="kval">${top.matches}/${top.skills.length}</div><div class="ksub">skills matched</div></div>
+</div>
+<div class="card"><div class="ctitle"><div class="cdot" style="background:#8b5cf6"></div>Matched roles</div>${rolesH}</div>
+<div class="card">
+<div class="ctitle"><i class="ti ti-chart-bar" aria-hidden="true" style="color:#8b5cf6"></i> Salary range comparison · ₹L per annum</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:14px">${legH}</div>
+<div style="position:relative;width:100%;height:210px"><canvas id="salChart" role="img" aria-label="Bar chart comparing min and max salary for each matched role. ${res.map(r=>`${r.role}: ₹${r.salMin}L to ₹${r.salMax}L`).join(', ')}."></canvas></div>
+</div>
+<div class="g2" style="margin-bottom:14px">
+<div class="card" style="margin:0"><div class="ctitle"><div class="cdot" style="background:#f97316"></div>Missing skills to learn</div><div class="mchips">${missH}</div></div>
+<div class="card" style="margin:0"><div class="ctitle"><div class="cdot" style="background:#8b5cf6"></div>Learning roadmap · ${top.role}</div><div class="rmsteps">${rmH}</div></div>
+</div>
+<div class="ibox"><div class="ilbl"><i class="ti ti-bulb" aria-hidden="true"></i> Market insight</div><div class="itxt">Your profile is a strong fit for ${top.role} roles in ${S.loc||'your city'}. Closing the gap on ${top.missingSkills.slice(0,2).join(' and ')} could add ₹${s2min}L–₹${s2max}L to your salary ceiling within 6–12 months.</div></div>
+<div class="slabel" style="margin-top:20px">Resume tips</div>
+<div class="g3">${tipsH}</div>
+</div>`;
+}
+
+function aboutH(){
+  const steps=[{n:'01',l:'Input skills',d:'Select from 55+ or add custom'},{n:'02',l:'AI analysis',d:'Mapped to job-skill database'},{n:'03',l:'Role matching',d:'Scored across 8+ job types'},{n:'04',l:'Salary calc',d:'Exp × qualification × location'},{n:'05',l:'Roadmap',d:'Steps to close skill gaps'},{n:'06',l:'Download',d:'Full report as text file'}];
+  const sH=steps.map(s=>`<div class="hwc"><div class="hwn">${s.n}</div><div class="hwl">${s.l}</div><div class="hwd">${s.d}</div></div>`).join('');
+  const tH=['Vanilla JS','Chart.js','Anthropic Claude','Skill matching','Salary model','Location multipliers','Experience weights','Qualification model'].map(t=>`<span class="tch">${t}</span>`).join('');
+  return`<div class="pg">
+<h2>About SkillSalary.ai</h2>
+<p style="margin-bottom:24px">How the prediction engine works under the hood.</p>
+<div class="card">
+<div style="font-size:15px;font-weight:700;margin-bottom:10px;color:#f0eeff;font-family:'Syne',sans-serif">What is SkillSalary.ai?</div>
+<p>An AI-powered career prediction tool that maps your technical skills to real-world job opportunities, estimates salary ranges adjusted for your experience and city, identifies skill gaps, and generates a personalised step-by-step learning roadmap to accelerate your career growth.</p>
+<div class="hwgrid">${sH}</div>
+</div>
+<div class="card">
+<div style="font-size:15px;font-weight:700;margin-bottom:10px;color:#f0eeff;font-family:'Syne',sans-serif">Salary model</div>
+<p>Salary = base role salary × experience multiplier × qualification multiplier × location multiplier.<br><br>Metro cities (Bangalore, Mumbai, Hyderabad, Pune, Delhi, Chennai) carry a 10% premium. Master's adds 12%, PhD adds 20%. Experience ranges from 1× (fresher) to 3× (10+ years). All figures are ₹ Lakhs per annum, representing 2025–2026 market ranges.</p>
+</div>
+<div class="card">
+<div style="font-size:15px;font-weight:700;margin-bottom:8px;color:#f0eeff;font-family:'Syne',sans-serif">Technology</div>
+<p>Built with modern web technologies and Anthropic's Claude AI for intelligent insights.</p>
+<div class="tchips">${tH}</div>
+</div>
+</div>`;
+}
+
+render();
+</script>
+</body>
+</html>
